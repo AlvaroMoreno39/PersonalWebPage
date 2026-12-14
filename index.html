@@ -19,7 +19,7 @@
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/vendor/aos/aos.css" rel="stylesheet">
 
-  <link href="assets/css/main.css?v=20261214-home" rel="stylesheet">
+  <link href="assets/css/main.css?v=20261214-portfolio" rel="stylesheet">
 </head>
 
 <body class="index-page">
@@ -48,9 +48,9 @@
         <li><a href="#hero" class="active"><i class="bi bi-house navicon"></i>Home</a></li>
         <li><a href="#about"><i class="bi bi-person navicon"></i>About Me</a></li>
         <li><a href="#resume"><i class="bi bi-file-earmark-text navicon"></i>Resume</a></li>
-        <li><a href="#portfolio"><i class="bi bi-images navicon"></i>Portfolio</a></li>
-        <li><a href="#writeups"><i class="bi bi-journal-code navicon"></i>Writeups</a></li>
+        <li><a href="#writeups"><i class="bi bi-shield-check navicon"></i>Cybersecurity Portfolio</a></li>
         <li><a href="#certifications"><i class="bi bi-patch-check navicon"></i>Certifications</a></li>
+        <li><a href="#portfolio"><i class="bi bi-code-slash navicon"></i>Other Projects</a></li>
         <li><a href="#contact"><i class="bi bi-envelope navicon"></i>Contact</a></li>
       </ul>
     </nav>
@@ -218,89 +218,10 @@
       </div>
     </section>
 
-    <section id="portfolio" class="portfolio section light-background">
-      <div class="container section-title" data-aos="fade-up">
-        <h2>Portfolio</h2>
-        <p>
-          A selection of personal projects focused on problem-solving, automation,
-          and hands-on technical learning across software development and IT-related tools.
-        </p>
-      </div>
-
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="row g-4 portfolio-grid">
-          <div class="col-md-6">
-            <article class="project-card w-100">
-              <img src="assets/img/portfolio/gymtrack.png" class="img-fluid rounded mx-auto d-block mb-3"
-                alt="GymTrack Android App screenshot" loading="lazy" decoding="async" width="1200" height="800">
-
-              <div class="card-body text-start">
-                <div class="project-meta">Mobile Application</div>
-                <h5 class="card-title">GymTrack - Android App</h5>
-                <p class="card-text">
-                  Android app for creating workout routines, tracking training sessions, and keeping fitness progress
-                  organized from a clean mobile interface.
-                </p>
-
-                <div class="project-tags" aria-label="Project technologies">
-                  <span>Kotlin</span>
-                  <span>Jetpack Compose</span>
-                  <span>Firebase</span>
-                </div>
-
-                <div class="project-links">
-                  <a href="https://play.google.com/store/apps/details?id=com.alvaromoreno.gymtrack" target="_blank"
-                    rel="noopener noreferrer" class="btn btn-outline-primary d-flex align-items-center gap-2">
-                    <i class="bi bi-google-play"></i> Google Play
-                  </a>
-
-                  <a href="https://github.com/AlvaroMoreno39/GymTrack" target="_blank" rel="noopener noreferrer"
-                    class="btn btn-outline-primary d-flex align-items-center gap-2">
-                    <i class="bi bi-github"></i> GitHub
-                  </a>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          <div class="col-md-6">
-            <article class="project-card w-100">
-              <img src="assets/img/portfolio/finance-tracker.png" class="img-fluid rounded mx-auto d-block mb-3"
-                alt="Personal Finance Tracker screenshot" loading="lazy" decoding="async" width="1200" height="800">
-
-              <div class="card-body text-start">
-                <div class="project-meta">Automation Template</div>
-                <h5 class="card-title">Personal Finance Tracker - Google Sheets</h5>
-
-                <p class="card-text">
-                  Google Sheets tracker for organizing income, expenses, savings, and visual summaries with reusable
-                  filters and automated calculations.
-                </p>
-
-                <div class="project-tags" aria-label="Project technologies">
-                  <span>Google Sheets</span>
-                  <span>Automation</span>
-                  <span>Data Tracking</span>
-                </div>
-
-                <div class="project-links">
-                  <a href="https://docs.google.com/spreadsheets/d/1W_1lh_QdPpQjP3OXx-Np8bzInnwm02hqa5zQQ2Y0jDU/edit?usp=sharing"
-                    target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary d-flex align-items-center gap-2">
-                    <i class="bi bi-link-45deg"></i> View Template
-                  </a>
-                </div>
-              </div>
-            </article>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
     <section id="writeups" class="writeups-preview section light-background">
       <div class="container section-title" data-aos="fade-up">
-        <h2>Writeups</h2>
-        <p>In my Hack The Box Sherlocks, I reconstruct incidents from evidence. Start with
+        <h2>Cybersecurity Portfolio</h2>
+        <p>My Hack The Box writeups cover incident response, digital forensics and penetration testing. Start with
           <a href="writeups/bft-htb-very-easy.html">BFT for Windows file forensics</a>,
           <a href="writeups/litter-htb-easy.html">Litter for DNS traffic analysis in Wireshark</a>
           or <a href="writeups/understanding-log-sources-investigating-with-splunk.html">log analysis in Splunk</a>.</p>
@@ -712,6 +633,82 @@
             <h3>Microsoft SC-200</h3>
             <p>Microsoft Security Operations Analyst</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="portfolio" class="portfolio section light-background">
+      <div class="container section-title" data-aos="fade-up">
+        <h2>Other Projects</h2>
+        <p>I built GymTrack to plan workouts on Android and a Google Sheets template to track income, expenses and savings.</p>
+      </div>
+
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="row g-4 portfolio-grid">
+          <div class="col-md-6">
+            <article class="project-card w-100">
+              <img src="assets/img/portfolio/gymtrack.png" class="img-fluid rounded mx-auto d-block mb-3"
+                alt="GymTrack Android App screenshot" loading="lazy" decoding="async" width="1200" height="800">
+
+              <div class="card-body text-start">
+                <div class="project-meta">Mobile Application</div>
+                <h5 class="card-title">GymTrack - Android App</h5>
+                <p class="card-text">
+                  Android app for creating workout routines, tracking training sessions, and keeping fitness progress
+                  organized from a clean mobile interface.
+                </p>
+
+                <div class="project-tags" aria-label="Project technologies">
+                  <span>Kotlin</span>
+                  <span>Jetpack Compose</span>
+                  <span>Firebase</span>
+                </div>
+
+                <div class="project-links">
+                  <a href="https://play.google.com/store/apps/details?id=com.alvaromoreno.gymtrack" target="_blank"
+                    rel="noopener noreferrer" class="btn btn-outline-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-google-play"></i> Google Play
+                  </a>
+
+                  <a href="https://github.com/AlvaroMoreno39/GymTrack" target="_blank" rel="noopener noreferrer"
+                    class="btn btn-outline-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-github"></i> GitHub
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="col-md-6">
+            <article class="project-card w-100">
+              <img src="assets/img/portfolio/finance-tracker.png" class="img-fluid rounded mx-auto d-block mb-3"
+                alt="Personal Finance Tracker screenshot" loading="lazy" decoding="async" width="1200" height="800">
+
+              <div class="card-body text-start">
+                <div class="project-meta">Automation Template</div>
+                <h5 class="card-title">Personal Finance Tracker - Google Sheets</h5>
+
+                <p class="card-text">
+                  Google Sheets tracker for organizing income, expenses, savings, and visual summaries with reusable
+                  filters and automated calculations.
+                </p>
+
+                <div class="project-tags" aria-label="Project technologies">
+                  <span>Google Sheets</span>
+                  <span>Automation</span>
+                  <span>Data Tracking</span>
+                </div>
+
+                <div class="project-links">
+                  <a href="https://docs.google.com/spreadsheets/d/1W_1lh_QdPpQjP3OXx-Np8bzInnwm02hqa5zQQ2Y0jDU/edit?usp=sharing"
+                    target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-link-45deg"></i> View Template
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+
         </div>
       </div>
     </section>
