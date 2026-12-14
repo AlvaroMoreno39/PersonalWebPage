@@ -272,14 +272,13 @@ section,
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(112deg, rgba(3, 8, 20, 0.86), rgba(7, 17, 33, 0.35));
+  background: linear-gradient(112deg, rgba(3, 8, 20, 0.12), rgba(7, 17, 33, 0.1));
   z-index: 2;
 }
 
 .hero .container {
   position: relative;
   z-index: 3;
-  padding-inline: clamp(1rem, 5vw, 5rem);
 }
 
 .hero h2 {
@@ -289,45 +288,43 @@ section,
   text-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
 }
 
-.hero .hero-role {
-  display: block;
-  margin-bottom: 1rem;
-  color: #8be9df;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-
 .hero p {
   margin: 14px 0 0;
-  max-width: 55ch;
+  font-size: clamp(1.2rem, 2.1vw, 1.6rem);
   color: #e5e7eb;
-  font-size: clamp(1.05rem, 1.55vw, 1.3rem);
-  line-height: 1.65;
 }
 
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .75rem;
-  margin-top: 2rem;
+.hero .typed {
+  display: inline-block;
+  min-height: 1.25em;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.hero-actions a {
-  padding: .8rem 1rem;
-  border: 1px solid #ffffff80;
-  border-radius: .6rem;
-  color: white;
-  font-weight: 700;
+.hero .typed,
+.hero .typed-cursor {
+  color: #8be9df;
 }
 
-.hero-actions i { margin-left: .35rem; }
+.hero .typed-cursor {
+  display: inline-block;
+  margin-left: 1px;
+  font-weight: 500;
+  transform: scaleY(1.08);
+  transform-origin: center;
+  animation: typedCursorBlink 0.85s steps(1) infinite;
+}
 
-.hero-actions a:first-child,
-.hero-actions a:is(:hover, :focus-visible) {
-  background: #8be9df;
-  border-color: #8be9df;
-  color: #09202c;
+@keyframes typedCursorBlink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  46%,
+  100% {
+    opacity: 0;
+  }
 }
 
 .soc-tools {
@@ -356,6 +353,9 @@ section,
   font-weight: 700;
   margin-bottom: .5rem;
 }
+
+.resume .skills-title {
+  margin: clamp(2.5rem, 5vw, 4rem) 0 1.5rem;
 }
 
 .resume .resume-title {
@@ -1780,9 +1780,10 @@ section,
     font-size: clamp(1.05rem, 4vw, 1.28rem);
   }
 
-  .hero .hero-role { font-size: .82rem; }
-
-  .hero-actions a:first-child { width: 100%; text-align: center; }
+  .hero .typed {
+    min-width: 0;
+    max-width: 100%;
+  }
 
   .writeups-filters {
     gap: 10px;

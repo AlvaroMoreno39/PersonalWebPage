@@ -278,6 +278,23 @@
     }, 900);
   }
 
+  function initTyped() {
+    const selectTyped = document.querySelector(".typed");
+    if (!selectTyped || typeof Typed === "undefined") return;
+
+    let typedStrings = selectTyped.getAttribute("data-typed-items") || "";
+    typedStrings = typedStrings.split(",").map((item) => item.trim()).filter(Boolean);
+    if (!typedStrings.length) return;
+
+    new Typed(".typed", {
+      strings: typedStrings,
+      loop: true,
+      typeSpeed: 70,
+      backSpeed: 35,
+      backDelay: 1600,
+    });
+  }
+
   function setCurrentYear() {
     const yearNode = document.querySelector("#year");
     if (yearNode) {
@@ -1127,6 +1144,7 @@
   window.addEventListener("load", () => {
     toggleScrollTop();
     initAos();
+    initTyped();
     setCurrentYear();
     initWriteupTagLimit();
     initWriteupDescriptionFit();
