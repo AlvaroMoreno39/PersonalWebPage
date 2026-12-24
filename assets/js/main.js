@@ -570,21 +570,18 @@
       });
     };
 
-    const getVisibleColumnCount = () => {
+    const getPageSize = () => {
       if (!writeupsGrid) return 4;
 
       const columns = window.getComputedStyle(writeupsGrid).gridTemplateColumns;
       const columnCount = columns.split(" ").filter(Boolean).length;
 
-      return Math.max(1, columnCount || 4);
-    };
-
-    const updatePageSize = () => {
-      pageSize = getVisibleColumnCount();
+      // On phones, stack two machines per page in the single column.
+      return Math.max(2, columnCount);
     };
 
     const applyFilterState = ({ preserveScrollY = null } = {}) => {
-      updatePageSize();
+      pageSize = getPageSize();
 
       const team = teamSelect.value;
       const difficulty = difficultySelect.value;
@@ -618,7 +615,6 @@
 
       const startIndex = (currentPage - 1) * pageSize;
       const endIndex = startIndex + pageSize;
-      const visibleTarget = Math.max(0, Math.min(endIndex, matchedCards.length) - startIndex);
 
       writeupCards.forEach((card) => {
         const showTimer = cardShowTimers.get(card);
@@ -804,7 +800,7 @@
     }
 
     window.addEventListener("resize", () => {
-      const nextPageSize = getVisibleColumnCount();
+      const nextPageSize = getPageSize();
       if (nextPageSize === pageSize) return;
 
       const preserveScrollY = getScrollY();

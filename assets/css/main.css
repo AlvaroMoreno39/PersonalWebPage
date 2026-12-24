@@ -726,13 +726,9 @@ section,
   }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 767.98px) {
   .writeups-grid {
     grid-template-columns: 1fr;
-  }
-
-  .writeups-grid.has-empty-state {
-    min-height: 1222px;
   }
 }
 
