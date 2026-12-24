@@ -476,7 +476,7 @@ section,
   display: flex;
   flex-wrap: wrap;
   gap: 7px 6px;
-  margin-top: 0;
+  margin-top: auto;
   padding-top: 0.58rem;
   border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
@@ -503,7 +503,7 @@ section,
 }
 
 .project-links .btn {
-  min-width: 126px;
+  flex: 1 1 auto;
   justify-content: center;
   padding: 0.45rem 0.82rem;
   font-size: 0.84rem;
