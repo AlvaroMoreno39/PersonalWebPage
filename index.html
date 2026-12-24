@@ -19,14 +19,20 @@
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/vendor/aos/aos.css" rel="stylesheet">
 
-  <link href="assets/css/main.css?v=20261214-portfolio" rel="stylesheet">
+  <link href="assets/css/main.css?v=20261224-nav" rel="stylesheet">
 </head>
 
 <body class="index-page">
 
-  <header id="header" class="header dark-background d-flex flex-column">
-    <i class="header-toggle d-xl-none bi bi-list" aria-label="Toggle navigation"></i>
+  <div class="mobile-bar">
+    <span class="d-xl-none">Álvaro Moreno</span>
+    <a href="#hero" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"
+      aria-label="Scroll to top"><i class="bi bi-arrow-up-short" aria-hidden="true"></i></a>
+    <button type="button" class="header-toggle d-xl-none bi bi-list" aria-label="Toggle navigation"
+      aria-controls="header" aria-expanded="false"></button>
+  </div>
 
+  <header id="header" class="header dark-background d-flex flex-column">
     <div class="profile-img">
       <img src="assets/img/my-profile-img.jpg" alt="Profile photo of Álvaro Moreno Lumbreras"
         class="img-fluid rounded-circle" width="300" height="300" decoding="async">
@@ -61,7 +67,7 @@
       <img src="assets/img/hero-bg.jpg" alt="Dark abstract background" data-aos="fade-in" fetchpriority="high" decoding="async">
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <h2>Alvaro Moreno Lumbreras</h2>
+        <h2>Álvaro Moreno Lumbreras</h2>
         <p>I'm <span class="typed"
             data-typed-items="a Cybersecurity Analyst,focused on Threat Investigation,interested in AI for Cybersecurity"></span></p>
       </div>
@@ -789,13 +795,10 @@
     </div>
   </footer>
 
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"
-    aria-label="Scroll to top"><i class="bi bi-arrow-up-short"></i></a>
-
   <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
   <script src="assets/vendor/aos/aos.js" defer></script>
   <script src="assets/vendor/typed.js/typed.umd.js" defer></script>
-  <script src="assets/js/main.js?v=20261214-home" defer></script>
+  <script src="assets/js/main.js?v=20261224-nav" defer></script>
 </body>
 
 </html>

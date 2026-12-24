@@ -3,6 +3,7 @@
 
   const header = document.querySelector("#header");
   const headerToggleBtn = document.querySelector(".header-toggle");
+  const mobileBar = document.querySelector(".mobile-bar");
   const navmenuLinks = Array.from(document.querySelectorAll("#navmenu a"));
   const sectionNodes = Array.from(document.querySelectorAll("main section[id]"));
   const isIndexPage = document.body.classList.contains("index-page");
@@ -95,12 +96,16 @@
     smoothScrollFrame = window.requestAnimationFrame(step);
   }
 
+  function sectionTop(section) {
+    return Math.max(section.offsetTop - (mobileBar?.offsetHeight || 0), 0);
+  }
+
   function alignToSectionHash(hash, smooth = false) {
     if (!hash || !hash.startsWith("#")) return;
     const target = document.querySelector(hash);
     if (!target) return;
 
-    const targetTop = Math.max(target.offsetTop, 0);
+    const targetTop = sectionTop(target);
     if (smooth) {
       smoothScrollTo(targetTop, {
         duration: 320,
@@ -124,7 +129,8 @@
 
   function headerToggle() {
     if (!header || !headerToggleBtn) return;
-    header.classList.toggle("header-show");
+    const expanded = header.classList.toggle("header-show");
+    headerToggleBtn.setAttribute("aria-expanded", String(expanded));
     headerToggleBtn.classList.toggle("bi-list");
     headerToggleBtn.classList.toggle("bi-x");
   }
@@ -187,6 +193,18 @@
 
   if (headerToggleBtn) {
     headerToggleBtn.addEventListener("click", headerToggle);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && header.classList.contains("header-show")) {
+        closeMobileMenu();
+        headerToggleBtn.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!header.contains(event.target) && !headerToggleBtn.contains(event.target)) {
+        closeMobileMenu();
+      }
+    });
+    window.matchMedia("(min-width: 1200px)").addEventListener("change", closeMobileMenu);
   }
 
   navmenuLinks.forEach((navmenuLink) => {
@@ -198,7 +216,7 @@
         if (section) {
           event.preventDefault();
           setActiveNavLink(href);
-          smoothScrollTo(Math.max(section.offsetTop, 0), {
+          smoothScrollTo(sectionTop(section), {
             duration: 340,
             onComplete: () => {
               setActiveNavLink(href);
@@ -280,19 +298,31 @@
 
   function initTyped() {
     const selectTyped = document.querySelector(".typed");
-    if (!selectTyped || typeof Typed === "undefined") return;
+    if (!selectTyped) return;
 
     let typedStrings = selectTyped.getAttribute("data-typed-items") || "";
     typedStrings = typedStrings.split(",").map((item) => item.trim()).filter(Boolean);
     if (!typedStrings.length) return;
 
-    new Typed(".typed", {
-      strings: typedStrings,
-      loop: true,
-      typeSpeed: 70,
-      backSpeed: 35,
-      backDelay: 1600,
-    });
+    let typing;
+    const updateTyping = () => {
+      typing?.destroy();
+      typing = null;
+      if (reduceMotionQuery?.matches || typeof Typed === "undefined") {
+        selectTyped.textContent = typedStrings[0];
+        return;
+      }
+      selectTyped.textContent = "";
+      typing = new Typed(selectTyped, {
+        strings: typedStrings,
+        loop: true,
+        typeSpeed: 70,
+        backSpeed: 35,
+        backDelay: 1600,
+      });
+    };
+    updateTyping();
+    reduceMotionQuery?.addEventListener("change", updateTyping);
   }
 
   function setCurrentYear() {
