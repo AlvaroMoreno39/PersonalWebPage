@@ -306,6 +306,7 @@
               <option value="path-traversal">Path Traversal</option>
               <option value="pcap-analysis">PCAP Analysis</option>
               <option value="powershell-logging">PowerShell Logging</option>
+              <option value="prefetch">Prefetch</option>
               <option value="privilege-escalation">Privilege Escalation</option>
               <option value="scheduled-tasks">Scheduled Tasks</option>
               <option value="sharphound">SharpHound</option>
@@ -321,6 +322,7 @@
               <option value="web">Web</option>
               <option value="windows-defender">Windows Defender</option>
               <option value="windows-event-logs">Windows Event Logs</option>
+              <option value="windows-forensics">Windows Forensics</option>
               <option value="wireshark">Wireshark</option>
               <option value="wordpress">WordPress</option>
               <option value="xxe">XXE</option>
@@ -331,6 +333,16 @@
         <div class="writeups-active-filters" id="writeups-active-filters" aria-live="polite"></div>
         <div class="writeups-counter" id="writeups-counter" aria-live="polite">0 machines</div>
         <div class="writeups-grid">
+          <a class="writeup-card" href="writeups/php-cgi-htb-easy.html" data-team="blue" data-difficulty="easy" data-os="windows"
+            data-techniques="dfir,incident-response,log-analysis,digital-forensics,timeline-analysis,windows-forensics,prefetch,apache,php-cgi,rce,cve-2024-4577">
+            <div class="writeup-card-body">
+              <h3>PHP-CGI (CVE-2024-4577)</h3>
+              <div class="writeup-platform"><i class="bi bi-shield-check"></i><span>Hack The Box</span></div>
+              <p>Investigating a PHP-CGI Remote Code Execution vulnerability through Apache logs, Windows Prefetch artifacts, and forensic timeline analysis.</p>
+              <div class="tag-list"><span class="tag">Blue Team</span><span class="tag">Easy</span><span class="tag">Windows</span><span class="tag">Hack The Box</span><span class="tag">Sherlocks</span><span class="tag">DFIR</span><span class="tag">Incident Response</span><span class="tag">Log Analysis</span><span class="tag">Windows Forensics</span><span class="tag">Prefetch</span><span class="tag">Apache</span><span class="tag">PHP-CGI</span><span class="tag">RCE</span><span class="tag">CVE-2024-4577</span></div>
+            </div>
+          </a>
+
           <a class="writeup-card" href="writeups/bft-htb-very-easy.html" data-team="blue" data-difficulty="very-easy" data-os="windows"
             data-techniques="dfir,incident-response,threat-hunting,digital-forensics,timeline-analysis,mft-analysis,ads-analysis,ioc-extraction,malware-analysis">
             <div class="writeup-card-body">

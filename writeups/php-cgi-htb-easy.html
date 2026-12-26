@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>PHP-CGI (CVE-2024-4577) — HTB Sherlock Write-up</title>
+  <meta name="description"
+    content="Investigating a PHP-CGI Remote Code Execution vulnerability through Apache logs, Windows Prefetch artifacts, and forensic timeline analysis.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/main.css?v=20260512-toc-indicator" rel="stylesheet">
+<style>
+body{--ink:#24374a;--paper:#f0f6fa;--line:#c6d6df;--key:#08685f}
+.detail-box{overflow-wrap:anywhere}
+.writeup-detail h2{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line)}
+.detail-box :is(aside,details,.flow){padding:1rem;background:var(--paper);border-radius:12px;margin:1rem 0;color:var(--ink)}
+.detail-box aside{border-left:4px solid var(--key)}
+.detail-box summary,.detail-box strong{color:var(--key);font-weight:700}
+.detail-box pre{padding-top:2.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+pre b{color:#7eead9} pre span{color:#ffd69c}
+.detail-box table{width:100%;table-layout:fixed;margin:1rem 0}
+.detail-box :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:.6rem}
+.detail-box th:first-child{width:35%}
+.flow{text-align:center;font-weight:600;line-height:1.9}
+.detail-box .events{list-style:none;padding:0;margin:1rem 0}
+.events li{display:grid;grid-template-columns:6rem 1fr;gap:.45rem;padding:.7rem;border-left:4px solid var(--key);background:var(--paper);margin:4px 0}
+.events .host{border-color:#6585ec}.events .alert-row{border-color:#db9427}
+.events time{font-variant-numeric:tabular-nums;font-weight:bold}
+@media(min-width:1401px){
+  .compact-index{display:none}
+  .writeup-detail{max-width:min(1020px, calc(100% - 360px));margin-left:max(342px, calc(50% - 510px))}
+}
+.detail-box caption{caption-side:top;color:var(--ink);font-weight:600}
+.detail-box .log-times th:first-child{width:20%}
+.detail-box .log-times td{font-variant-numeric:tabular-nums}
+.detail-box .flow{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;align-items:center}
+.flow span{font-size:.92rem}
+.flow b{color:var(--key)}
+@media(max-width:600px){
+  .detail-box .flow{flex-direction:column;gap:0}
+  .flow b{transform:rotate(90deg)}
+}
+@media(max-width:600px){.section{padding:16px 0}.writeup-detail .detail-box{padding:14px}.events li{grid-template-columns:1fr}.detail-box table{font-size:.87rem}}
+@media(prefers-color-scheme:dark){
+body{background:#101925;--ink:#e0e9f2;--paper:#203146;--key:#82e6d6;--line:#3a5064;--heading-color:white;--default-color:var(--ink);color:var(--ink)}
+.writeup-detail .detail-box,.writeup-toc{background:#172436}
+.writeup-detail :is(p,li,td,th,.writeup-platform),.writeup-toc a{color:var(--ink)}
+.detail-box :is(a,code,.tag),.writeup-toc a.active{color:var(--key)}
+.detail-box :is(th,td,.tag){background:var(--paper);border-color:var(--line)}
+.detail-box pre code,.writeup-toc h3{color:#eef5ff}
+.detail-box table{background:var(--paper)}
+.detail-box a:not(.back-link){color:var(--key)}
+}
+</style>
+</head>
+
+<body>
+  <main class="main">
+    <section class="section">
+      <div class="container writeup-detail">
+        <div class="detail-box">
+          <div class="writeup-detail-header">
+            <a class="back-link top" href="../index.html#writeups">Back to Cybersecurity Portfolio</a>
+          </div>
+
+
+<h1>PHP-CGI (CVE-2024-4577) — HTB Sherlock Write-up</h1><div class="writeup-platform detail"><i class="bi bi-shield-check"></i> Hack The Box</div><div class="tag-list"><span class="tag">Blue Team</span><span class="tag">Easy</span><span class="tag">Windows</span><span class="tag">Hack The Box</span><span class="tag">Sherlocks</span><span class="tag">DFIR</span><span class="tag">Incident Response</span><span class="tag">Log Analysis</span><span class="tag">Windows Forensics</span><span class="tag">Prefetch</span><span class="tag">Apache</span><span class="tag">PHP-CGI</span><span class="tag">RCE</span><span class="tag">CVE-2024-4577</span></div><p>Investigating a PHP-CGI Remote Code Execution vulnerability through Apache logs, Windows Prefetch artifacts, and forensic timeline analysis.</p>
+<aside><strong>Spoiler warning</strong> · This investigation reveals all eight Sherlock answers, including the process timeline.</aside>
+<details class="compact-index"><summary>Table of contents</summary><ol><li><a href="#part-1">Scenario</a></li><li><a href="#part-2">Laboratory setup</a></li><li><a href="#part-3">Tools</a></li><li><a href="#part-4">Task 0 — PHP version</a></li><li><a href="#part-5">Task 1 — PHP-CGI configuration</a></li><li><a href="#part-6">Task 2 — Request source</a></li><li><a href="#part-7">Task 3 — Targeted resource</a></li><li><a href="#part-8">Task 4 — Apache version</a></li><li><a href="#part-9">Task 5 — First suspicious process</a></li><li><a href="#part-10">Task 6 — Second suspicious process</a></li><li><a href="#part-11">Task 7 — Vulnerability identification</a></li><li><a href="#part-12">Incident timeline</a></li><li><a href="#part-13">Investigation findings</a></li><li><a href="#part-14">Final answers</a></li><li><a href="#part-15">Conclusion</a></li><li><a href="#part-16">References</a></li></ol></details>
+<h2 id="part-1">Scenario</h2>
+<p>At about 12:05 UTC on 12 June 2024, an IDS/IPS flagged an attempt to exploit an unpatched Windows web server. The key question was whether the requests reached the point of remote code execution (RCE). The investigation pairs Apache’s record of incoming traffic with Windows records of programs that ran on the host.</p>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Details</th></tr></thead><tbody><tr><td>Target</td><td>Apache on Windows</td></tr><tr><td>Detection</td><td>IDS/IPS · approximately 12:05 UTC</td></tr><tr><td>Suspected impact</td><td>Remote code execution</td></tr></tbody></table>
+<h2 id="part-2">Laboratory setup</h2>
+<p>The lab notes record this FreeRDP connection from Pwnbox to the Windows analysis VM.</p>
+<pre><code><b>xfreerdp</b> <span>/v:10.129.246.4</span> <span>/u:LetsDefend</span> <span>/p:''</span> <span>/cert:ignore</span> <span>/dynamic-resolution</span></code></pre>
+<p><code>/v:</code> names the VM, <code>/u:</code> selects the lab account and <code>/p:</code> supplies an empty password here. <code>/cert:ignore</code> skips certificate validation in this lab. <code>/dynamic-resolution</code> resizes the remote desktop with the client window.</p>
+<pre><code>C:\Users\LetsDefend\Desktop\ChallengeFile\artifacts.7z</code></pre>
+<p>Extracting the archive yielded three evidence directories.</p>
+<pre><code>artifacts/
+├── Apache24/
+├── php/
+└── Prefetch/</code></pre>
+<table><thead><tr><th scope="col">Directory</th><th scope="col">Evidence</th></tr></thead><tbody><tr><td>Apache24</td><td>Configuration, access and error logs</td></tr><tr><td>php</td><td>Executables, libraries and configuration</td></tr><tr><td>Prefetch</td><td>Windows execution records</td></tr></tbody></table>
+<h2 id="part-3">Tools</h2>
+<table><thead><tr><th scope="col">Tool</th><th scope="col">Role</th></tr></thead><tbody><tr><td>FreeRDP</td><td>Connect to the analysis VM</td></tr><tr><td>Notepad++</td><td>Search Apache configuration and logs</td></tr><tr><td>Windows File Properties</td><td>Read executable metadata</td></tr><tr><td>PECmd</td><td>Parse binary Prefetch records into CSV</td></tr><tr><td>Timeline Explorer</td><td>Filter and order execution events</td></tr></tbody></table>
+<p>Eric Zimmerman developed both PECmd and Timeline Explorer for digital forensics. The lab also included Strings, a utility for extracting readable text from binary files. This investigation did not require it.</p>
+<h2 id="part-4">Task 0 — PHP version</h2>
+<p><strong>Which PHP version was present during the incident?</strong></p>
+<p>The PHP directory contained <code>php.exe</code>, <code>php-cgi.exe</code>, <code>php.ini</code>, <code>php8.dll</code> and <code>news.txt</code>. Right-clicking <code>php-cgi.exe</code> and opening <strong>Properties → Details</strong> revealed both version fields without running the collected executable.</p>
+<table><thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Executable</td><td>php-cgi.exe</td></tr><tr><td>Description</td><td>CGI / FastCGI</td></tr><tr><td>File version</td><td>8.2.19.0</td></tr><tr><td>Product version</td><td>8.2.19</td></tr></tbody></table>
+<p><strong>Answer</strong> · <code>8.2.19</code></p>
+<h2 id="part-5">Task 1 — PHP-CGI configuration</h2>
+<p><strong>Which directive selects the script that handles PHP requests?</strong></p>
+<p>In Notepad++, a search for <code>php</code> in <code>Apache24\conf\httpd.conf</code> exposed three relevant lines. Related search terms include <code>cgi</code> and <code>.php</code>.</p>
+<pre><code><b>ScriptAlias</b> <span>/php/</span> <span>"C:/php/"</span>
+<b>AddHandler</b> application/x-httpd-php-cgi .php
+<b>Action</b> application/x-httpd-php-cgi <span>/php/php-cgi.exe</span></code></pre>
+<p>The Common Gateway Interface (CGI) lets Apache pass requests to an external program and return its output. <code>AddHandler</code> (line 434) associates the extension with a handler. <code>Action</code> (line 540) selects the CGI program by URL. <code>ScriptAlias</code> (line 369) maps that URL prefix to the local script directory.</p>
+<div class="flow"><span>HTTP request</span><b aria-hidden="true">→</b><span>AddHandler</span><b aria-hidden="true">→</b><span>Action</span><b aria-hidden="true">→</b><span>ScriptAlias</span><b aria-hidden="true">→</b><span>PHP-CGI execution</span><b aria-hidden="true">→</b><span>HTTP response</span></div>
+<p><strong>Answer</strong> · <code>Action</code></p>
+<h2 id="part-6">Task 2 — Request source</h2>
+<p><strong>Which IP address sent the suspicious requests?</strong></p>
+<p>The following example illustrates the format of <code>Apache24\logs\access.log</code>. It is not an incident record.</p>
+<pre><code>192.0.2.15 - - [12/Jun/2024:15:05:00 +0300] <span>"GET /index.php HTTP/1.1"</span> 200 512</code></pre>
+<p>The first field is the client IP. The bracketed timestamp includes the UTC offset. The quoted request gives the method (GET), resource (/index.php) and protocol (HTTP/1.1). The final fields give the response status (200) and body size (512 bytes).</p>
+<p>Subtracting three hours converts <strong>15:05 +0300 to 12:05 UTC</strong>. Searching for 12:05 in the raw Apache log would miss the alert window by three hours.</p>
+<p>Lines 47–50 show four POSTs from <code>192.168.110.1</code>. The encoded marker <code>%AD</code> and references to <code>allow_url_include</code>, <code>auto_prepend_file</code> and <code>php://input</code> suggest an attempt to influence PHP-CGI argument handling. The pattern and timing identify the apparent client within this network.</p>
+<table class="log-times">
+  <caption>Selected fields from access.log · 12 June 2024</caption>
+  <thead><tr><th scope="col">Line</th><th scope="col">Local (+0300)</th><th scope="col">UTC</th></tr></thead>
+  <tbody>
+    <tr><td>47</td><td>15:03:07</td><td>12:03:07</td></tr>
+    <tr><td>48</td><td>15:03:31</td><td>12:03:31</td></tr>
+    <tr><td>49</td><td>15:04:25</td><td>12:04:25</td></tr>
+    <tr><td>50</td><td>15:05:39</td><td>12:05:39</td></tr>
+  </tbody>
+</table>
+<p><strong>Answer</strong> · <code>192.168.110.1</code></p>
+<h2 id="part-7">Task 3 — Targeted resource</h2>
+<p><strong>Which page received the suspicious POSTs?</strong></p>
+<p>Each request used the POST method and the path <code>/upload.php</code>. The query string follows the question mark. The body travels separately and is absent from this log view. Neither the method nor the page name proves an upload or command execution.</p>
+<p><strong>Answer</strong> · <code>upload.php</code></p>
+<h2 id="part-8">Task 4 — Apache version</h2>
+<p><strong>Which Apache build was running?</strong></p>
+<p>In <code>Apache24\logs\error.log</code>, startup notice AH00455 identifies <code>Apache/2.4.59 (Win64)</code> on lines 1 and 18. The error log also records shutdowns, process and thread IDs, warnings and CGI errors. These startup notices identify the server independently of the PHP binary.</p>
+<p><strong>Answer</strong> · <code>2.4.59</code></p>
+<h2 id="part-9">Task 5 — First suspicious process</h2>
+<p><strong>Which process appeared first in the suspected command sequence?</strong></p>
+<p>Windows uses Prefetch to speed up application startup. Files under <code>C:\Windows\Prefetch\</code> can retain executable names, run counts, execution times and referenced paths. The analysis used the collected <code>.pf</code> files rather than the analysis VM’s live directory.</p>
+<h3>Parsing the collection</h3>
+<p>The lab notes give these commands for a command prompt opened in the PECmd directory.</p>
+<pre><code><b>PECmd.exe</b> <span>-h</span>
+<b>PECmd.exe</b> <span>-d</span> <span>"C:\Users\LetsDefend\Desktop\ChallengeFile\artifacts\Prefetch"</span> <span>--csv</span> <span>"C:\Users\LetsDefend\Desktop\Results"</span></code></pre>
+<p><code>-h</code> displays help. <code>-d</code> selects the evidence directory and <code>--csv</code> specifies where to write the structured output.</p>
+<h3>Reading the timeline</h3>
+<p>In Timeline Explorer, press <kbd>Ctrl</kbd> + <kbd>O</kbd>, select the CSV with <code>Timeline</code> in its name and sort by <strong>Run Time</strong> ascending. The initial review window was 12:00–12:10 UTC on 12 June 2024. The capture shows <code>20261226172641_PECmd_Output_Timeline.csv</code>. The filename identifies the export. Use the dates in the Run Time column for the incident. The column has no time zone label, so this comparison assumes UTC.</p>
+<p>Row 421 records <code>WHOAMI.EXE</code> at 12:03:14, seven seconds after the first POST in this window. The utility reports the current account, consistent with <a href="https://attack.mitre.org/techniques/T1033/">MITRE ATT&amp;CK T1033 — System Owner/User Discovery</a>. The output and account name are unavailable.</p>
+<p><strong>Answer</strong> · <code>whoami.exe</code></p>
+<h2 id="part-10">Task 6 — Second suspicious process</h2>
+<p><strong>Which process followed the next suspicious request?</strong></p>
+<p>Row 13 records <code>CALC.EXE</code> at 12:03:33, two seconds after the next POST. Three seconds later, row 14 shows a Windows Calculator package path. Its final filename is clipped. Calculator is a legitimate application often used to demonstrate code execution. Its timing on a web server makes this launch unusual.</p>
+<p><strong>Answer</strong> · <code>calc.exe</code></p>
+<h2 id="part-11">Task 7 — Vulnerability identification</h2>
+<p><strong>Which CVE fits the evidence?</strong></p>
+<p>On affected Windows code pages, Best-Fit character mapping can change how PHP-CGI interprets request data, allowing input to become command-line arguments. The handler configuration, affected PHP version and unusual query markers point to CVE-2024-4577. The host code page is not visible in the evidence.</p>
+<table><thead><tr><th scope="col">Field</th><th scope="col">Assessment</th></tr></thead><tbody><tr><td>CVE</td><td>CVE-2024-4577</td></tr><tr><td>Type</td><td>Argument injection</td></tr><tr><td>Component</td><td>PHP-CGI on Windows</td></tr><tr><td>Installed PHP</td><td>8.2.19</td></tr><tr><td>Initial PHP 8.2 fix</td><td>8.2.20</td></tr><tr><td>Potential impact</td><td>Remote code execution</td></tr></tbody></table>
+<div class="flow"><span>Malicious HTTP request</span><b aria-hidden="true">→</b><span>Apache</span><b aria-hidden="true">→</b><span>Vulnerable PHP-CGI</span><b aria-hidden="true">→</b><span>Incorrect argument handling</span><b aria-hidden="true">→</b><span>Unauthorized code execution</span></div>
+<p>Unauthorized commands could expose information, launch malware or lead to further compromise. The records support process execution but do not establish data theft or malware deployment. Prefetch does not reveal the account’s privileges.</p>
+<p><strong>Answer</strong> · <code>CVE-2024-4577</code></p>
+<h2 id="part-12">Incident timeline</h2>
+<p>12 June 2024 · Apache times converted to UTC. Prefetch times are shown as displayed and provisionally treated as UTC. The alert has minute precision, so its order relative to the final POST is unknown.</p>
+<ol class="events">
+<li class=""><time>12:03:07</time><div><b>Apache</b> · POST /upload.php · line 47</div></li>
+<li class="host"><time>12:03:14</time><div><b>Prefetch</b> · WHOAMI.EXE · row 421</div></li>
+<li class=""><time>12:03:31</time><div><b>Apache</b> · POST /upload.php · line 48</div></li>
+<li class="host"><time>12:03:33</time><div><b>Prefetch</b> · CALC.EXE · row 13</div></li>
+<li class="host"><time>12:03:36</time><div><b>Prefetch</b> · Windows Calculator package · row 14</div></li>
+<li class=""><time>12:04:25</time><div><b>Apache</b> · POST /upload.php · line 49</div></li>
+<li class="alert-row"><time>12:05</time><div><b>IDS/IPS</b> · Reported detection time, approximate</div></li>
+<li class=""><time>12:05:39</time><div><b>Apache</b> · POST /upload.php · line 50</div></li>
+</ol>
+<p>An earlier matching POST appears on line 23 at 14:34:42 +0300 (11:34:42 UTC), outside the review window. The first entry above is therefore not the earliest recorded attempt.</p>
+<h2 id="part-13">Investigation findings</h2>
+<table><thead><tr><th scope="col">Evidence</th><th scope="col">Finding</th></tr></thead><tbody><tr><td>Apparent source</td><td>192.168.110.1</td></tr><tr><td>Target</td><td>/upload.php</td></tr><tr><td>Vulnerability</td><td>CVE-2024-4577</td></tr><tr><td>PHP</td><td>8.2.19</td></tr><tr><td>Apache</td><td>2.4.59</td></tr><tr><td>First process</td><td>whoami.exe</td></tr><tr><td>Second process</td><td>calc.exe</td></tr><tr><td>Attack type</td><td>Probable remote code execution</td></tr></tbody></table>
+<h2 id="part-14">Final answers</h2>
+<details><summary>Reveal all eight Sherlock answers</summary>
+<table><thead><tr><th scope="col">Task</th><th scope="col">Answer</th></tr></thead><tbody><tr><td>0</td><td>8.2.19</td></tr><tr><td>1</td><td>Action</td></tr><tr><td>2</td><td>192.168.110.1</td></tr><tr><td>3</td><td>upload.php</td></tr><tr><td>4</td><td>2.4.59</td></tr><tr><td>5</td><td>whoami.exe</td></tr><tr><td>6</td><td>calc.exe</td></tr><tr><td>7</td><td>CVE-2024-4577</td></tr></tbody></table>
+</details>
+<h2 id="part-15">Conclusion</h2>
+<p>Executable metadata and Apache startup notices identified the software versions. The configuration linked PHP requests to the CGI binary. After correcting the Apache offset, two requests closely preceded two unusual executions on the assumed UTC timeline. Together these independent records support successful exploitation. Prefetch alone cannot establish the parent process, full command line, executing user or privileges.</p>
+<h2 id="part-16">References</h2>
+<ul>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2024-4577">NIST NVD · CVE-2024-4577</a></li>
+<li><a href="https://github.com/php/php-src/security/advisories">PHP security advisories</a></li>
+<li><a href="https://www.php.net/ChangeLog-8.php#8.2.20">PHP 8.2.20 changelog</a></li>
+<li><a href="https://httpd.apache.org/docs/2.4/">Apache HTTP Server 2.4</a></li>
+<li><a href="https://ericzimmerman.github.io/">Eric Zimmerman Tools</a></li>
+<li><a href="https://github.com/EricZimmerman/PECmd">PECmd</a></li>
+<li><a href="https://attack.mitre.org/techniques/T1033/">MITRE ATT&amp;CK · T1033</a></li>
+</ul>
+<a class="back-link bottom" href="../index.html#writeups">Back to Cybersecurity Portfolio</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/js/main.js?v=20260514-writeup-toc-bottom" defer></script>
+</body>
+
+</html>
