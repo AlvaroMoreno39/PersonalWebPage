@@ -94,42 +94,6 @@
             </a>
             <figcaption>The CGI binary reports file version 8.2.19.0 and product version 8.2.19.</figcaption>
           </figure>
-          <figure>
-            <a href="../assets/img/PHP-CGI/01-apache-action.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Notepad++ search results for PHP in httpd.conf (opens in a new tab)">
-              <img src="../assets/img/PHP-CGI/01-apache-action.webp" alt="Notepad++ search results for PHP in httpd.conf" loading="lazy" decoding="async" width="1453" height="957">
-            </a>
-            <figcaption>Line 540 selects php-cgi.exe through the Action directive. Lines 369 and 434 show the alias and handler.</figcaption>
-          </figure>
-          <figure>
-            <a href="../assets/img/PHP-CGI/02-source-ip.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Client address highlighted in the Apache access log (opens in a new tab)">
-              <img src="../assets/img/PHP-CGI/02-source-ip.webp" alt="Client address highlighted in the Apache access log" loading="lazy" decoding="async" width="1531" height="1039">
-            </a>
-            <figcaption>The four POST requests on lines 47–50 share the source address 192.168.110.1.</figcaption>
-          </figure>
-          <figure>
-            <a href="../assets/img/PHP-CGI/03-target.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Request path highlighted on line 50 of access.log (opens in a new tab)">
-              <img src="../assets/img/PHP-CGI/03-target.webp" alt="Request path highlighted on line 50 of access.log" loading="lazy" decoding="async" width="1597" height="745">
-            </a>
-            <figcaption>The request at 15:05:39 +0300 targets /upload.php, the same path as the three preceding POSTs.</figcaption>
-          </figure>
-          <figure>
-            <a href="../assets/img/PHP-CGI/04-apache-version.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Apache startup notice in error.log (opens in a new tab)">
-              <img src="../assets/img/PHP-CGI/04-apache-version.webp" alt="Apache startup notice in error.log" loading="lazy" decoding="async" width="1546" height="909">
-            </a>
-            <figcaption>The AH00455 startup notice identifies Apache/2.4.59 (Win64).</figcaption>
-          </figure>
-          <figure>
-            <a href="../assets/img/PHP-CGI/05-whoami.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Timeline Explorer highlighting WHOAMI.EXE in System32 (opens in a new tab)">
-              <img src="../assets/img/PHP-CGI/05-whoami.webp" alt="Timeline Explorer highlighting WHOAMI.EXE in System32" loading="lazy" decoding="async" width="2287" height="925">
-            </a>
-            <figcaption>Row 421 records WHOAMI.EXE at 12:03:14 on 12 June 2024.</figcaption>
-          </figure>
-          <figure>
-            <a href="../assets/img/PHP-CGI/06-calc.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Timeline Explorer highlighting CALC.EXE in System32 (opens in a new tab)">
-              <img src="../assets/img/PHP-CGI/06-calc.webp" alt="Timeline Explorer highlighting CALC.EXE in System32" loading="lazy" decoding="async" width="2287" height="925">
-            </a>
-            <figcaption>Row 13 records CALC.EXE at 12:03:33. The Windows Calculator package appears three seconds later.</figcaption>
-          </figure>
           <p><strong>Answer:</strong></p>
           <pre><code class="language-text">8.2.19</code></pre>
           <h2 id="part-5">Task 1 - PHP-CGI Configuration</h2>
@@ -150,6 +114,12 @@ ScriptAlias
 PHP-CGI execution
     ↓
 HTTP response</code></pre>
+          <figure>
+            <a href="../assets/img/PHP-CGI/01-apache-action.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Notepad++ search results for PHP in httpd.conf (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/01-apache-action.webp" alt="Notepad++ search results for PHP in httpd.conf" loading="lazy" decoding="async" width="1453" height="957">
+            </a>
+            <figcaption>Line 540 selects php-cgi.exe through the Action directive. Lines 369 and 434 show the alias and handler.</figcaption>
+          </figure>
           <p><strong>Answer:</strong></p>
           <pre><code class="language-text">Action</code></pre>
           <h2 id="part-6">Task 2 - Request Source</h2>
@@ -169,16 +139,34 @@ HTTP response</code></pre>
     <tr><td>50</td><td>15:05:39</td><td>12:05:39</td></tr>
   </tbody>
 </table>
+          <figure>
+            <a href="../assets/img/PHP-CGI/02-source-ip.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Client address highlighted in the Apache access log (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/02-source-ip.webp" alt="Client address highlighted in the Apache access log" loading="lazy" decoding="async" width="1531" height="1039">
+            </a>
+            <figcaption>The four POST requests on lines 47–50 share the source address 192.168.110.1.</figcaption>
+          </figure>
           <p><strong>Answer:</strong></p>
           <pre><code class="language-text">192.168.110.1</code></pre>
           <h2 id="part-7">Task 3 - Targeted Resource</h2>
           <p><strong>Question:</strong> Which page received the suspicious POSTs?</p>
           <p><strong>Approach:</strong> I compared the four request lines. Each used the POST method and the path <code>/upload.php</code>. The query string follows the question mark. The body travels separately and is absent from this log view. Neither the method nor the page name proves an upload or command execution.</p>
+          <figure>
+            <a href="../assets/img/PHP-CGI/03-target.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Request path highlighted on line 50 of access.log (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/03-target.webp" alt="Request path highlighted on line 50 of access.log" loading="lazy" decoding="async" width="1597" height="745">
+            </a>
+            <figcaption>The request at 15:05:39 +0300 targets /upload.php, the same path as the three preceding POSTs.</figcaption>
+          </figure>
           <p><strong>Answer:</strong></p>
           <pre><code class="language-text">upload.php</code></pre>
           <h2 id="part-8">Task 4 - Apache Version</h2>
           <p><strong>Question:</strong> Which Apache build was running?</p>
           <p><strong>Approach:</strong> In <code>Apache24\logs\error.log</code>, startup notice AH00455 identifies <code>Apache/2.4.59 (Win64)</code> on lines 1 and 18. The error log also records shutdowns, process and thread IDs, warnings and CGI errors. These startup notices identify the server independently of the PHP binary.</p>
+          <figure>
+            <a href="../assets/img/PHP-CGI/04-apache-version.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Apache startup notice in error.log (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/04-apache-version.webp" alt="Apache startup notice in error.log" loading="lazy" decoding="async" width="1546" height="909">
+            </a>
+            <figcaption>The AH00455 startup notice identifies Apache/2.4.59 (Win64).</figcaption>
+          </figure>
           <p><strong>Answer:</strong></p>
           <pre><code class="language-text">2.4.59</code></pre>
           <h2 id="part-9">Task 5 - First Suspicious Process</h2>
@@ -192,11 +180,23 @@ HTTP response</code></pre>
           <h3>Reading the timeline</h3>
           <p>In Timeline Explorer, press <kbd>Ctrl</kbd> + <kbd>O</kbd>, select the CSV with <code>Timeline</code> in its name and sort by <strong>Run Time</strong> ascending. The initial review window was 12:00–12:10 UTC on 12 June 2024. The capture shows <code>20261226172641_PECmd_Output_Timeline.csv</code>. The filename identifies the export. Use the dates in the Run Time column for the incident. The column has no time zone label, so this comparison assumes UTC.</p>
           <p>Row 421 records <code>WHOAMI.EXE</code> at 12:03:14, seven seconds after the first POST in this window. The utility reports the current account, consistent with <a href="https://attack.mitre.org/techniques/T1033/">MITRE ATT&amp;CK T1033 — System Owner/User Discovery</a>. The output and account name are unavailable.</p>
+          <figure>
+            <a href="../assets/img/PHP-CGI/05-whoami.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Timeline Explorer highlighting WHOAMI.EXE in System32 (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/05-whoami.webp" alt="Timeline Explorer highlighting WHOAMI.EXE in System32" loading="lazy" decoding="async" width="2287" height="925">
+            </a>
+            <figcaption>Row 421 records WHOAMI.EXE at 12:03:14 on 12 June 2024.</figcaption>
+          </figure>
           <p><strong>Answer:</strong></p>
           <pre><code class="language-text">whoami.exe</code></pre>
           <h2 id="part-10">Task 6 - Second Suspicious Process</h2>
           <p><strong>Question:</strong> Which process followed the next suspicious request?</p>
           <p><strong>Approach:</strong> Row 13 records <code>CALC.EXE</code> at 12:03:33, two seconds after the next POST. Three seconds later, row 14 shows a Windows Calculator package path. Its final filename is clipped. Calculator is a legitimate application often used to demonstrate code execution. Its timing on a web server makes this launch unusual.</p>
+          <figure>
+            <a href="../assets/img/PHP-CGI/06-calc.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Timeline Explorer highlighting CALC.EXE in System32 (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/06-calc.webp" alt="Timeline Explorer highlighting CALC.EXE in System32" loading="lazy" decoding="async" width="2287" height="925">
+            </a>
+            <figcaption>Row 13 records CALC.EXE at 12:03:33. The Windows Calculator package appears three seconds later.</figcaption>
+          </figure>
           <p><strong>Answer:</strong></p>
           <pre><code class="language-text">calc.exe</code></pre>
           <h2 id="part-11">Task 7 - Vulnerability Identification</h2>
