@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Email_Analysis | Hack The Box Writeup</title>
+  <meta name="description"
+    content="My first Medium Sherlock. I traced a suspicious business email through its headers and checked the attachment by hash without running it.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="../assets/css/main.css?v=20260512-toc-indicator" rel="stylesheet">
+  <style>
+    .detail-box { overflow-wrap: anywhere; }
+    .detail-box table { table-layout: fixed; }
+    .detail-box th:first-child { width: 35%; }
+    .detail-box pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.8rem; }
+    .detail-box figure img { height: auto; cursor: zoom-in; }
+    @media (min-width: 1401px) {
+      .writeup-detail { max-width: min(1020px, calc(100% - 360px)); margin-left: max(342px, calc(50% - 510px)); }
+      .contents { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="main">
+    <section class="section">
+      <div class="container writeup-detail">
+        <div class="detail-box">
+          <div class="writeup-detail-header">
+            <a class="back-link top" href="../index.html#writeups">Back to Cybersecurity Portfolio</a>
+          </div>
+
+          <h1>Email_Analysis</h1>
+          <div class="writeup-platform detail"><i class="bi bi-shield-check"></i><span>Hack The Box</span></div>
+          <div class="tag-list">
+            <span class="tag">Blue Team</span>
+            <span class="tag">Medium</span>
+            <span class="tag">Windows</span>
+            <span class="tag">Email Forensics</span>
+            <span class="tag">Phishing Analysis</span>
+            <span class="tag">Threat Intelligence</span>
+            <span class="tag">Sherlock</span>
+            <span class="tag">Hack The Box</span>
+            <span class="tag">SOC</span>
+            <span class="tag">DFIR</span>
+            <span class="tag">Static Analysis</span>
+            <span class="tag">Malware Analysis</span>
+            <span class="tag">SHA256</span>
+            <span class="tag">VirusTotal</span>
+            <span class="tag">AbuseIPDB</span>
+            <span class="tag">PowerShell</span>
+            <span class="tag">Indicators of Compromise</span>
+          </div>
+
+          <p><strong>Hack The Box Sherlock · Completed 9/9 · Spoiler-free edition</strong></p>
+
+          <details class="contents"><summary>Table of contents</summary><ol><li><a href="#section-1">Overview</a></li><li><a href="#section-2">Environment Setup</a></li><li><a href="#section-3">Tools Used</a></li><li><a href="#section-4">Reading the Email Headers</a></li><li><a href="#section-5">Reconstructing Delivery</a></li><li><a href="#section-6">Checking Network Context</a></li><li><a href="#section-7">Static Attachment Analysis</a></li><li><a href="#section-8">Assessing the Evidence</a></li><li><a href="#section-9">Lessons Learned</a></li><li><a href="#section-10">References</a></li></ol></details>
+
+          <h2 id="section-1">Overview</h2>
+
+          <p>A business email arrived with a compressed attachment. I wanted to know who the message claimed to come from, which server sent it and whether the file was safe. These questions need different evidence. A sender name is easy to copy, while a file hash lets me look up a specific sample.</p>
+
+          <h2 id="section-2">Environment Setup</h2>
+
+          <p>I connected from Pwnbox to the HTB Windows VM over RDP. I worked with the saved message and extracted files. I never ran the executable or uploaded it to VirusTotal.</p>
+
+          <h2 id="section-3">Tools Used</h2>
+
+          <table><tr><th>Tool</th><th>Purpose</th></tr>
+<tr><td>Notepad++</td><td>Read the original message headers.</td></tr>
+<tr><td>AbuseIPDB</td><td>Check network ownership, location and report history.</td></tr>
+<tr><td>HashCalc</td><td>Calculate the SHA256 digest locally.</td></tr>
+<tr><td>PowerShell</td><td>Read all 64 characters as plain text.</td></tr>
+<tr><td>VirusTotal</td><td>Find an existing report using only the digest.</td></tr>
+</table>
+
+          <p>Thunderbird, Outlook and HashMyFiles were available in the lab. I did not use them.</p>
+
+          <h2 id="section-4">Reading the Email Headers</h2>
+
+          <p>I opened the message as text in Notepad++ to see more than the name displayed by a mail client. I compared the author with the return address, then checked where the message was delivered.</p>
+
+          <table><tr><th>Field</th><th>What it tells us</th></tr>
+<tr><td>From</td><td>The identity shown to the reader.</td></tr>
+<tr><td>Return-Path</td><td>Where delivery errors go.</td></tr>
+<tr><td>To</td><td>The intended recipient shown in the message.</td></tr>
+<tr><td>Delivered-To</td><td>The mailbox recorded during delivery.</td></tr>
+</table>
+
+          <p>Matching sender fields do not prove identity. A difference between the recipient fields can have an ordinary cause, such as forwarding.</p>
+
+          <h2 id="section-5">Reconstructing Delivery</h2>
+
+          <p>Each mail server adds a Received line at the top. I started with the receiving server’s record to identify its peer. Older lines can contain false information. I kept the original Date field and converted its offset to UTC before comparing it with the server time. This matters when an offset moves the event across midnight.</p>
+
+          <h2 id="section-6">Checking Network Context</h2>
+
+          <p>I compared the IP’s network provider, hosting type and location with its report history in AbuseIPDB. A hosting provider’s location does not tell me where the sender was sitting. A current score can also miss earlier abuse because reports lose weight over time.</p>
+
+          <h2 id="section-7">Static Attachment Analysis</h2>
+
+          <p>I compared the subject with the extracted filename. A business subject can make an unexpected attachment look routine. The name was useful context, but I needed a way to identify the contents even if someone renamed the file.</p>
+
+          <p>I calculated SHA256 with HashCalc and checked the full value in PowerShell. I compared all 64 hexadecimal characters, ignoring letter case. Searching VirusTotal by digest let me check the same bytes under different filenames without sending the sample.</p>
+
+          <h2 id="section-8">Assessing the Evidence</h2>
+
+          <p>I treated the file verdict, the sender’s identity and the malware family as separate questions. Several engines can agree on risk while using different family names. A behaviour tag describes what a service reported. It cannot show what happened on the recipient’s computer.</p>
+
+          <p>This edition leaves out the task answers, evidence screenshots, indicators and final verdict so you can work through the Sherlock yourself.</p>
+
+          <h2 id="section-9">Lessons Learned</h2>
+
+          <p>This was my first Medium Sherlock. I completed all nine tasks without using walkthroughs. The most useful habit was to record what each source could prove. Headers describe delivery, a hash identifies file contents, and reputation reports add context. Keeping these separate helped me avoid turning a possible explanation into a finding.</p>
+
+          <h2 id="section-10">References</h2>
+
+          <ul><li><a href="https://www.hackthebox.com/">Hack The Box</a></li><li><a href="https://www.virustotal.com/">VirusTotal</a></li><li><a href="https://www.abuseipdb.com/">AbuseIPDB</a></li><li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash">Microsoft · Get-FileHash</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5322">RFC 5322 · Internet Message Format</a></li></ul>
+          <a class="back-link bottom" href="../index.html#writeups">Back to Cybersecurity Portfolio</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/js/main.js?v=20260514-writeup-toc-bottom" defer></script>
+</body>
+
+</html>
