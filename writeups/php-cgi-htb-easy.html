@@ -18,6 +18,7 @@
   <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="../assets/css/main.css?v=20260512-toc-indicator" rel="stylesheet">
   <style>
+    .detail-box figure img { display: block; max-width: 100%; width: auto; height: auto; margin: auto; cursor: zoom-in; }
     .detail-box { overflow-wrap: anywhere; }
     .detail-box pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 5rem; }
     pre b { color: #7eead9; }
@@ -87,6 +88,48 @@
           <p><strong>Question:</strong> Which PHP version was present during the incident?</p>
           <p><strong>Approach:</strong> I found these files in the PHP directory: <code>php.exe</code>, <code>php-cgi.exe</code>, <code>php.ini</code>, <code>php8.dll</code> and <code>news.txt</code>. Right-clicking <code>php-cgi.exe</code> and opening <strong>Properties → Details</strong> revealed both version fields without running the collected executable.</p>
           <table><thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Executable</td><td>php-cgi.exe</td></tr><tr><td>Description</td><td>CGI / FastCGI</td></tr><tr><td>File version</td><td>8.2.19.0</td></tr><tr><td>Product version</td><td>8.2.19</td></tr></tbody></table>
+          <figure>
+            <a href="../assets/img/PHP-CGI/00-php-version.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Details tab of php-cgi.exe Properties (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/00-php-version.webp" alt="Details tab of php-cgi.exe Properties" loading="lazy" decoding="async" width="576" height="792">
+            </a>
+            <figcaption>The CGI binary reports file version 8.2.19.0 and product version 8.2.19.</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/img/PHP-CGI/01-apache-action.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Notepad++ search results for PHP in httpd.conf (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/01-apache-action.webp" alt="Notepad++ search results for PHP in httpd.conf" loading="lazy" decoding="async" width="1453" height="957">
+            </a>
+            <figcaption>Line 540 selects php-cgi.exe through the Action directive. Lines 369 and 434 show the alias and handler.</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/img/PHP-CGI/02-source-ip.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Client address highlighted in the Apache access log (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/02-source-ip.webp" alt="Client address highlighted in the Apache access log" loading="lazy" decoding="async" width="1531" height="1039">
+            </a>
+            <figcaption>The four POST requests on lines 47–50 share the source address 192.168.110.1.</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/img/PHP-CGI/03-target.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Request path highlighted on line 50 of access.log (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/03-target.webp" alt="Request path highlighted on line 50 of access.log" loading="lazy" decoding="async" width="1597" height="745">
+            </a>
+            <figcaption>The request at 15:05:39 +0300 targets /upload.php, the same path as the three preceding POSTs.</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/img/PHP-CGI/04-apache-version.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Apache startup notice in error.log (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/04-apache-version.webp" alt="Apache startup notice in error.log" loading="lazy" decoding="async" width="1546" height="909">
+            </a>
+            <figcaption>The AH00455 startup notice identifies Apache/2.4.59 (Win64).</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/img/PHP-CGI/05-whoami.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Timeline Explorer highlighting WHOAMI.EXE in System32 (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/05-whoami.webp" alt="Timeline Explorer highlighting WHOAMI.EXE in System32" loading="lazy" decoding="async" width="2287" height="925">
+            </a>
+            <figcaption>Row 421 records WHOAMI.EXE at 12:03:14 on 12 June 2024.</figcaption>
+          </figure>
+          <figure>
+            <a href="../assets/img/PHP-CGI/06-calc.webp" target="_blank" rel="noopener" aria-label="Enlarge image: Timeline Explorer highlighting CALC.EXE in System32 (opens in a new tab)">
+              <img src="../assets/img/PHP-CGI/06-calc.webp" alt="Timeline Explorer highlighting CALC.EXE in System32" loading="lazy" decoding="async" width="2287" height="925">
+            </a>
+            <figcaption>Row 13 records CALC.EXE at 12:03:33. The Windows Calculator package appears three seconds later.</figcaption>
+          </figure>
           <p><strong>Answer:</strong></p>
           <pre><code class="language-text">8.2.19</code></pre>
           <h2 id="part-5">Task 1 - PHP-CGI Configuration</h2>
