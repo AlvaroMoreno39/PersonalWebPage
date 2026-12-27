@@ -22,7 +22,7 @@
     .detail-box table { table-layout: fixed; }
     .detail-box th:first-child { width: 35%; }
     .detail-box pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 2.8rem; }
-    .detail-box figure img { height: auto; cursor: zoom-in; }
+    .detail-box figure img { display: block; width: auto; max-width: 100%; margin: auto; height: auto; cursor: zoom-in; }
     @media (min-width: 1401px) {
       .writeup-detail { max-width: min(1020px, calc(100% - 360px)); margin-left: max(342px, calc(50% - 510px)); }
       .contents { display: none; }
@@ -61,9 +61,9 @@
             <span class="tag">Indicators of Compromise</span>
           </div>
 
-          <p><strong>Hack The Box Sherlock · Completed 9/9 · Spoiler-free edition</strong></p>
+          <p><strong>Hack The Box Sherlock · Completed 9/9 · Spoiler warning: all nine answers and evidence screenshots are included.</strong></p>
 
-          <details class="contents"><summary>Table of contents</summary><ol><li><a href="#section-1">Overview</a></li><li><a href="#section-2">Environment Setup</a></li><li><a href="#section-3">Tools Used</a></li><li><a href="#section-4">Reading the Email Headers</a></li><li><a href="#section-5">Reconstructing Delivery</a></li><li><a href="#section-6">Checking Network Context</a></li><li><a href="#section-7">Static Attachment Analysis</a></li><li><a href="#section-8">Assessing the Evidence</a></li><li><a href="#section-9">Lessons Learned</a></li><li><a href="#section-10">References</a></li></ol></details>
+          <details class="contents"><summary>Table of contents</summary><ol><li><a href="#section-1">Overview</a></li><li><a href="#section-2">Environment Setup</a></li><li><a href="#section-3">Tools Used</a></li><li><a href="#section-4">Task 1 - Sender</a></li><li><a href="#section-5">Task 2 - Recipient</a></li><li><a href="#section-6">Task 3 - Subject</a></li><li><a href="#section-7">Task 4 - Sent Date</a></li><li><a href="#section-8">Task 5 - Sending IP</a></li><li><a href="#section-9">Task 6 - IP Location</a></li><li><a href="#section-10">Task 7 - Attachment</a></li><li><a href="#section-11">Task 8 - File Hash</a></li><li><a href="#section-12">Task 9 - File Reputation</a></li><li><a href="#section-13">Final Verdict</a></li><li><a href="#section-14">Indicators of Compromise</a></li><li><a href="#section-15">Lessons Learned</a></li><li><a href="#section-16">References</a></li></ol></details>
 
           <h2 id="section-1">Overview</h2>
 
@@ -72,6 +72,15 @@
           <h2 id="section-2">Environment Setup</h2>
 
           <p>I connected from Pwnbox to the HTB Windows VM over RDP. I worked with the saved message and extracted files. I never ran the executable or uploaded it to VirusTotal.</p>
+
+          <pre><code>xfreerdp /v:10.129.245.151 /u:letsdefend /p:'' /cert:ignore /dynamic-resolution</code></pre>
+
+          <p>I used the password <code>infected</code> to extract the archives in <code>C:\Users\LetsDefend\Desktop\Files\</code>.</p>
+
+          <table><tr><th>Archive</th><th>Extracted file</th></tr>
+<tr><td>BusinessEmail.zip</td><td>BusinessEmail.eml</td></tr>
+<tr><td>united_scientific_equipent.zip</td><td>united scientific equipent.exe</td></tr>
+</table>
 
           <h2 id="section-3">Tools Used</h2>
 
@@ -85,44 +94,211 @@
 
           <p>Thunderbird, Outlook and HashMyFiles were available in the lab. I did not use them.</p>
 
-          <h2 id="section-4">Reading the Email Headers</h2>
+          <h2 id="section-4">Task 1 - Sender</h2>
 
-          <p>I opened the message as text in Notepad++ to see more than the name displayed by a mail client. I compared the author with the return address, then checked where the message was delivered.</p>
+          <p><strong>Question:</strong> What is the sending email address?</p>
 
-          <table><tr><th>Field</th><th>What it tells us</th></tr>
-<tr><td>From</td><td>The identity shown to the reader.</td></tr>
-<tr><td>Return-Path</td><td>Where delivery errors go.</td></tr>
-<tr><td>To</td><td>The intended recipient shown in the message.</td></tr>
-<tr><td>Delivered-To</td><td>The mailbox recorded during delivery.</td></tr>
+          <p><strong>Approach:</strong> I opened BusinessEmail.eml in Notepad++ and compared the visible author (From) with the envelope return address used for delivery errors (Return-Path). Matching values alone do not authenticate the sender.</p>
+
+          <pre><code>From: "Yan Ting"&lt;yanting@united.com.sg&gt;
+Return-Path: &lt;yanting@united.com.sg&gt;</code></pre>
+
+          <figure>
+            <a href="../assets/img/EmailAnalysis/01-sender.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/01-sender.webp" alt="Sender evidence, task 1. Open full size." width="2044" height="1012" loading="lazy">
+            </a>
+            <figcaption>The From field shows the same address as Return-Path.</figcaption>
+          </figure>
+
+          <p><strong>Answer:</strong></p>
+
+          <pre><code>yanting@united.com.sg</code></pre>
+
+          <h2 id="section-5">Task 2 - Recipient</h2>
+
+          <p><strong>Question:</strong> What is the email address of the recipient?</p>
+
+          <p><strong>Approach:</strong> To names a visible recipient. Delivered-To records the address used for delivery. Forwarding or an alias can make them different.</p>
+
+          <pre><code>Delivered-To: admin@malware-traffic-analysis.net
+To: admin@malware-traffic-analysis.net</code></pre>
+
+          <figure>
+            <a href="../assets/img/EmailAnalysis/02-recipient.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/02-recipient.webp" alt="Recipient evidence, task 2. Open full size." width="2044" height="1012" loading="lazy">
+            </a>
+            <figcaption>The highlighted delivery address matches the To field.</figcaption>
+          </figure>
+
+          <p><strong>Answer:</strong></p>
+
+          <pre><code>admin@malware-traffic-analysis.net</code></pre>
+
+          <h2 id="section-6">Task 3 - Subject</h2>
+
+          <p><strong>Question:</strong> What is the subject line of the email?</p>
+
+          <p><strong>Approach:</strong> I copied the subject exactly. A routine product enquiry can make a phishing message look like normal business traffic.</p>
+
+          <pre><code>Subject: united scientific equipment</code></pre>
+
+          <figure>
+            <a href="../assets/img/EmailAnalysis/03-subject.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/03-subject.webp" alt="Subject evidence, task 3. Open full size." width="1882" height="1018" loading="lazy">
+            </a>
+            <figcaption>The subject uses the correct spelling of “equipment”.</figcaption>
+          </figure>
+
+          <p><strong>Answer:</strong></p>
+
+          <pre><code>united scientific equipment</code></pre>
+
+          <h2 id="section-7">Task 4 - Sent Date</h2>
+
+          <p><strong>Question:</strong> What date was the email sent?</p>
+
+          <p><strong>Approach:</strong> I used the sender’s Date field for the answer in MM/DD/YYYY format. Adding eight hours gives 9 February at 07:15:11 UTC. The receiving server recorded 07:15:10 UTC, one second earlier. These are separate clocks. The difference alone does not prove manipulation.</p>
+
+          <pre><code>Date: 08 Feb 2021 23:15:11 -0800</code></pre>
+
+          <figure>
+            <a href="../assets/img/EmailAnalysis/04-date.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/04-date.webp" alt="Sent Date evidence, task 4. Open full size." width="1801" height="937" loading="lazy">
+            </a>
+            <figcaption>The sender’s local date is 8 February. The Received line uses UTC.</figcaption>
+          </figure>
+
+          <p><strong>Answer:</strong></p>
+
+          <pre><code>02/08/2021</code></pre>
+
+          <h2 id="section-8">Task 5 - Sending IP</h2>
+
+          <p><strong>Question:</strong> What is the originating IP?</p>
+
+          <p><strong>Approach:</strong> Mail servers add Received lines above earlier ones. I checked the peer recorded by the receiving server. Earlier entries can be forged. This address identifies a network hop, not a person or proof of spoofing.</p>
+
+          <pre><code>Received: from united.com.sg (unknown [71.19.248.52])</code></pre>
+
+          <figure>
+            <a href="../assets/img/EmailAnalysis/05-sending-ip.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/05-sending-ip.webp" alt="Sending IP evidence, task 5. Open full size." width="1801" height="937" loading="lazy">
+            </a>
+            <figcaption>The address in brackets identifies the connecting host.</figcaption>
+          </figure>
+
+          <p><strong>Answer:</strong></p>
+
+          <pre><code>71.19.248.52</code></pre>
+
+          <h2 id="section-9">Task 6 - IP Location</h2>
+
+          <p><strong>Question:</strong> What country is the IP address from?</p>
+
+          <p><strong>Approach:</strong> I looked up the address in AbuseIPDB. The result describes the network at lookup time. Ownership and location may have changed since 2021. A score of 0% does not rule out past abuse.</p>
+
+          <figure>
+            <a href="../assets/img/EmailAnalysis/06-abuseipdb.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/06-abuseipdb.webp" alt="IP Location evidence, task 6. Open full size." width="2013" height="1105" loading="lazy">
+            </a>
+            <figcaption>AbuseIPDB lists Vancouver, British Columbia, and one report about five years before the lookup.</figcaption>
+          </figure>
+
+          <p><strong>Answer:</strong></p>
+
+          <pre><code>Canada</code></pre>
+
+          <table><tr><th>Field</th><th>AbuseIPDB result</th></tr>
+<tr><td>Network</td><td>eSecureData · AS11831</td></tr>
+<tr><td>Usage</td><td>Data Center / Web Hosting / Transit</td></tr>
+<tr><td>Domain</td><td>esecuredata.com</td></tr>
+<tr><td>Hostname</td><td>hml02.krominfaul.info</td></tr>
+<tr><td>Abuse confidence</td><td>0% · one historical report</td></tr>
 </table>
 
-          <p>Matching sender fields do not prove identity. A difference between the recipient fields can have an ordinary cause, such as forwarding.</p>
+          <h2 id="section-10">Task 7 - Attachment</h2>
 
-          <h2 id="section-5">Reconstructing Delivery</h2>
+          <p><strong>Question:</strong> What is the name of the attachment when you unzip it?</p>
 
-          <p>Each mail server adds a Received line at the top. I started with the receiving server’s record to identify its peer. Older lines can contain false information. I kept the original Date field and converted its offset to UTC before comparing it with the server time. This matters when an offset moves the event across midnight.</p>
+          <p><strong>Approach:</strong> I checked the extracted filename in Explorer. A business enquiry rarely needs an executable. The archive and the spelling error raised suspicion, but neither proves malware.</p>
 
-          <h2 id="section-6">Checking Network Context</h2>
+          <figure>
+            <a href="../assets/img/EmailAnalysis/07-attachment.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/07-attachment.webp" alt="Attachment evidence, task 7. Open full size." width="1368" height="670" loading="lazy">
+            </a>
+            <figcaption>Explorer shows both archives and the extracted files. The executable is missing the “m” in “equipment”.</figcaption>
+          </figure>
 
-          <p>I compared the IP’s network provider, hosting type and location with its report history in AbuseIPDB. A hosting provider’s location does not tell me where the sender was sitting. A current score can also miss earlier abuse because reports lose weight over time.</p>
+          <p><strong>Answer:</strong></p>
 
-          <h2 id="section-7">Static Attachment Analysis</h2>
+          <pre><code>united scientific equipent.exe</code></pre>
 
-          <p>I compared the subject with the extracted filename. A business subject can make an unexpected attachment look routine. The name was useful context, but I needed a way to identify the contents even if someone renamed the file.</p>
+          <h2 id="section-11">Task 8 - File Hash</h2>
 
-          <p>I calculated SHA256 with HashCalc and checked the full value in PowerShell. I compared all 64 hexadecimal characters, ignoring letter case. Searching VirusTotal by digest let me check the same bytes under different filenames without sending the sample.</p>
+          <p><strong>Question:</strong> What is the SHA256 hash of the file?</p>
 
-          <h2 id="section-8">Assessing the Evidence</h2>
+          <p><strong>Approach:</strong> The HashCalc field was hard to read, so I used PowerShell to extract the full value. SHA256 gives 64 hexadecimal characters. Identical bytes produce the same digest, even after a rename. Letter case does not change the value.</p>
 
-          <p>I treated the file verdict, the sender’s identity and the malware family as separate questions. Several engines can agree on risk while using different family names. A behaviour tag describes what a service reported. It cannot show what happened on the recipient’s computer.</p>
+          <pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath "C:\Users\LetsDefend\Desktop\Files\united scientific equipent.exe" | Select-Object -ExpandProperty Hash</code></pre>
 
-          <p>This edition leaves out the task answers, evidence screenshots, indicators and final verdict so you can work through the Sherlock yourself.</p>
+          <figure>
+            <a href="../assets/img/EmailAnalysis/08-hashcalc.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/08-hashcalc.webp" alt="File Hash evidence, task 8. Open full size." width="843" height="817" loading="lazy">
+            </a>
+            <figcaption>HashCalc shows the SHA256 field. The apparent difference was a display issue. The VirusTotal report below also shows the full digest.</figcaption>
+          </figure>
 
-          <h2 id="section-9">Lessons Learned</h2>
+          <p><strong>Answer:</strong></p>
+
+          <pre><code>9909753bfb0ac8ab165bab3555233d03b01a9274a92e57c022f87ccbe51ca415</code></pre>
+
+          <h2 id="section-12">Task 9 - File Reputation</h2>
+
+          <p><strong>Question:</strong> Is the email attachment malicious?</p>
+
+          <p><strong>Approach:</strong> I searched for the SHA256 in VirusTotal. At the time of the lookup, 59 of 70 engines flagged the sample (84.3%). That ratio counts detections. It is not a probability of infection.</p>
+
+          <figure>
+            <a href="../assets/img/EmailAnalysis/09-virustotal.webp" target="_blank" rel="noopener">
+              <img src="../assets/img/EmailAnalysis/09-virustotal.webp" alt="File Reputation evidence, task 9. Open full size." width="2616" height="1072" loading="lazy">
+            </a>
+            <figcaption>VirusTotal shows a 710 KB sample named cDisplayClass300.exe. Vendors used different names, including Loki and Agent Tesla.</figcaption>
+          </figure>
+
+          <p><strong>Answer:</strong></p>
+
+          <pre><code>Yes</code></pre>
+
+          <p>The popular label was <code>trojan.msil/loki</code>. The report listed Trojan and ransomware categories. I did not independently verify the family or observe these behaviours.</p>
+
+          <table><tr><th>Report tag</th><th>Possible meaning</th></tr>
+<tr><td>detect-debug-environment</td><td>Looks for a debugger.</td></tr>
+<tr><td>checks-bios</td><td>Reads firmware details that may reveal a virtual machine.</td></tr>
+<tr><td>long-sleeps</td><td>Delays work, possibly beyond a short analysis session.</td></tr>
+<tr><td>clipboard</td><td>Interacts with the clipboard. This does not prove theft.</td></tr>
+<tr><td>calls-wmi</td><td>Uses Windows Management Instrumentation, which can query system data.</td></tr>
+</table>
+
+          <h2 id="section-13">Final Verdict</h2>
+
+          <p>I classified the executable as malicious with high confidence based on the matching SHA256 and the vendor detections. The evidence does not establish sender spoofing, execution on the recipient’s device, compromise, credential theft or ransomware activity.</p>
+
+          <h2 id="section-14">Indicators of Compromise</h2>
+
+          <table><tr><th>Type</th><th>Indicator</th></tr>
+<tr><td>Claimed sender</td><td>yanting@united.com.sg</td></tr>
+<tr><td>Observed sending IP</td><td>71.19.248.52</td></tr>
+<tr><td>Filename</td><td>united scientific equipent.exe</td></tr>
+<tr><td>SHA256</td><td>9909753bfb0ac8ab165bab3555233d03b01a9274a92e57c022f87ccbe51ca415</td></tr>
+</table>
+
+          <p>The digest identifies the malicious sample. The other values are search leads. The sender and company domain should not be classified as malicious on this evidence alone.</p>
+
+          <h2 id="section-15">Lessons Learned</h2>
 
           <p>This was my first Medium Sherlock. I completed all nine tasks without using walkthroughs. The most useful habit was to record what each source could prove. Headers describe delivery, a hash identifies file contents, and reputation reports add context. Keeping these separate helped me avoid turning a possible explanation into a finding.</p>
 
-          <h2 id="section-10">References</h2>
+          <h2 id="section-16">References</h2>
 
           <ul><li><a href="https://www.hackthebox.com/">Hack The Box</a></li><li><a href="https://www.virustotal.com/">VirusTotal</a></li><li><a href="https://www.abuseipdb.com/">AbuseIPDB</a></li><li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash">Microsoft · Get-FileHash</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc5322">RFC 5322 · Internet Message Format</a></li></ul>
           <a class="back-link bottom" href="../index.html#writeups">Back to Cybersecurity Portfolio</a>
