@@ -333,18 +333,21 @@
   }
 
   function initWriteupTagLimit() {
+    const priorities = new Map([
+      ["blue team", 0], ["red team", 0],
+      ["very easy", 1], ["easy", 1], ["medium", 1], ["hard", 1], ["insane", 1],
+      ["windows", 2], ["linux", 2],
+    ]);
+    document.querySelectorAll(".writeup-card .tag, .writeup-detail .tag").forEach((tag) => {
+      const label = tag.textContent.trim().toLowerCase();
+      if (priorities.has(label)) tag.dataset.label = label;
+    });
+
+
     const writeupCards = Array.from(document.querySelectorAll(".writeup-card"));
     if (!writeupCards.length) return;
 
     let resizeTimer = null;
-    const getTagPriority = (label) => {
-      const text = (label || "").trim().toLowerCase();
-      if (text === "red team" || text === "blue team") return 0;
-      if (text === "easy" || text === "medium" || text === "hard") return 1;
-      if (text === "linux" || text === "windows") return 2;
-      return 3;
-    };
-
     const applyTagLimit = () => {
       writeupCards.forEach((card) => {
         if (card.classList.contains("is-hidden") || card.offsetParent === null) return;
@@ -362,13 +365,14 @@
           .map((tag, index) => ({
             tag,
             index,
-            priority: getTagPriority(tag.textContent),
+            priority: priorities.get(tag.dataset.label) ?? 3,
           }))
           .sort((a, b) => {
             if (a.priority !== b.priority) return a.priority - b.priority;
             return a.index - b.index;
           })
-          .forEach((item) => {
+          .forEach((item, index) => {
+            tags[index] = item.tag;
             tagList.appendChild(item.tag);
           });
 
